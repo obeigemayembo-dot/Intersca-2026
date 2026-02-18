@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Intersca 2026 - ACDE.Lec</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap');
+        :root { --leclerc-blue: #00569D; --leclerc-orange: #ED8B00; }
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .font-intersca { font-weight: 900; font-style: italic; letter-spacing: -0.02em; }
+        .bg-leclerc-blue { background-color: var(--leclerc-blue); }
+        .text-leclerc-blue { color: var(--leclerc-blue); }
+        .border-leclerc-blue { border-color: var(--leclerc-blue); }
+        @keyframes pulse-custom { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .status-pulse { animation: pulse-custom 2s infinite; }
+        .logo-img { max-height: 100px; width: auto; }
+    </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen border-[12px] border-leclerc-blue md:border-[20px]">
+
+    <!-- Overlay de chargement -->
+    <div id="loader" class="fixed inset-0 z-[100] bg-white flex items-center justify-center">
+        <div class="flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-slate-200 border-t-leclerc-blue rounded-full animate-spin"></div>
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Chargement Intersca...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-100 p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div onclick="showView('landing')" class="flex items-center gap-2 cursor-pointer" id="nav-logo">
+                <span class="font-black text-leclerc-blue text-xl italic">ACDE.Lec</span>
+            </div>
+            <div id="auth-status" class="text-[10px] text-slate-400 font-bold bg-slate-50 px-2 py-1 rounded border border-slate-100 uppercase font-mono tracking-tighter italic">Initialisation...</div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto">
+        
+        <!-- ACCUEIL -->
+        <section id="view-landing" class="view active">
+            <div class="flex flex-col items-center justify-center min-h-[70vh] text-center p-6">
+                <div class="mb-14" id="main-logo">
+                    <div class="text-6xl font-black italic mb-2">
+                        <span style="color: var(--leclerc-orange)">ACD</span><span class="text-leclerc-blue">E.Lec</span>
+                    </div>
+                    <p class="text-leclerc-blue font-bold text-xl uppercase tracking-tight">Association des Centres Distributeurs E.Leclerc</p>
+                </div>
+                <h1 class="text-5xl sm:text-7xl font-intersca text-slate-900 uppercase italic tracking-tighter mb-12">Intersca 2026</h1>
+                <div class="grid gap-4 w-full max-w-sm">
+                    <button onclick="showView('form')" class="flex items-center justify-between p-6 bg-[#00569D] text-white rounded-xl font-black shadow-2xl active:scale-95 transition-all">
+                        <span class="text-xl uppercase tracking-wider italic">Pointer mon arrivée</span>
+                        <i data-lucide="arrow-right-circle" class="w-8 h-8"></i>
+                    </button>
+                    <button onclick="showView('admin-auth')" class="flex items-center justify-center gap-3 p-4 text-slate-400 hover:text-leclerc-blue transition-all font-bold">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span class="uppercase text-xs tracking-widest">Espace Gestion</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUTH ADMIN -->
+        <section id="view-admin-auth" class="view">
+            <div class="max-w-md mx-auto p-6 mt-10">
+                <button onclick="showView('landing')" class="text-slate-400 mb-8 flex items-center gap-2 font-black uppercase text-[10px] tracking-widest">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i> Retour
+                </button>
+                <div class="bg-slate-900 p-8 rounded-[2rem] shadow-2xl text-center">
+                    <h2 class="text-xl font-black text-white uppercase tracking-widest mb-6 italic">Accès Organisateur</h2>
+                    <input type="password" id="admin-password" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl p-4 text-white text-center text-2xl tracking-[1em] focus:border-blue-500 outline-none mb-4" placeholder="••••">
+                    <button onclick="validateAdminCode()" class="w-full py-4 bg-blue-600 text-white rounded-xl font-black uppercase tracking-widest">Déverrouiller</button>
+                    <p id="admin-auth-error" class="text-red-400 text-[10px] font-bold mt-4 opacity-0">CODE INCORRECT</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FORMULAIRE -->
+        <section id="view-form" class="view">
+            <div class="max-w-xl mx-auto p-6">
+                <button onclick="showView('landing')" class="text-slate-400 mb-8 flex items-center gap-2 font-black uppercase text-[10px] tracking-widest"><i data-lucide="chevron-left" class="w-4 h-4"></i> Annuler</button>
+                <div class="bg-white p-8 sm:p-12 rounded-[2rem] shadow-2xl border-t-8 border-[#ED8B00]">
+                    <h2 class="text-3xl font-intersca mb-12 text-[#00569D] uppercase italic text-center">Identification</h2>
+                    <form id="checkin-form" class="space-y-8">
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">E-mail professionnel</label>
+                            <input required type="email" id="email" class="w-full p-5 bg-slate-50 border-2 border-transparent rounded-xl focus:bg-white focus:border-[#00569D] outline-none font-bold text-lg" placeholder="nom.prenom@magasin.leclerc">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Magasin / Entité</label>
+                            <input required type="text" id="entite" class="w-full p-5 bg-slate-50 border-2 border-transparent rounded-xl focus:bg-white focus:border-[#00569D] outline-none font-bold text-lg" placeholder="Ex: Scarmor, Socamaine...">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Journée</label>
+                            <select id="jour" class="w-full p-5 bg-slate-50 border-2 border-transparent rounded-xl font-black text-lg text-[#00569D] appearance-none"><option>Lundi 16 Mars</option><option>Mardi 17 Mars</option></select>
+                        </div>
+                        <div class="bg-orange-50 p-6 rounded-2xl border-2 border-[#ED8B00]/20 text-slate-700">
+                            <label class="flex items-center gap-4 cursor-pointer">
+                                <input id="restauLundi" type="checkbox" class="h-7 w-7 rounded-lg border-2 border-[#ED8B00]/30 text-[#ED8B00] cursor-pointer">
+                                <div class="flex-1 text-sm font-bold"><span class="font-black text-[#ED8B00] block uppercase text-[10px] mb-1">Dîner du lundi soir</span>Je serai présent au restaurant.</div>
+                            </label>
+                        </div>
+                        <button type="submit" id="submit-btn" class="w-full py-6 bg-[#00569D] text-white rounded-xl font-black text-2xl shadow-xl uppercase italic">Transmettre</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUCCÈS -->
+        <section id="view-success" class="view">
+            <div class="flex flex-col items-center justify-center min-h-[70vh] p-6 text-center text-leclerc-blue">
+                <i data-lucide="check-circle-2" class="w-24 h-24 mb-8 text-green-500"></i>
+                <h2 class="text-7xl font-intersca mb-4 italic tracking-tighter uppercase">Intersca 2026</h2>
+                <button onclick="showView('landing')" class="px-14 py-5 bg-[#00569D] text-white rounded-xl font-black uppercase tracking-[0.2em]">Suivant</button>
+            </div>
+        </section>
+
+        <!-- ADMIN (GESTION) -->
+        <section id="view-admin" class="view">
+            <div class="p-6 md:p-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12 border-b-2 border-slate-100 pb-10">
+                    <div>
+                        <button onclick="showView('landing')" class="text-slate-400 mb-4 flex items-center gap-1 font-black uppercase text-[10px] tracking-[0.25em]"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Retour</button>
+                        <h2 class="text-5xl font-intersca italic text-[#00569D] tracking-tighter uppercase">Pilotage</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <button onclick="triggerLogoUpload()" class="px-6 py-4 bg-white border-2 border-leclerc-blue text-leclerc-blue rounded-xl font-black flex items-center gap-3 uppercase text-[10px] tracking-widest"><i data-lucide="image" class="w-5 h-5"></i> Logo</button>
+                        <input type="file" id="logo-input" class="hidden" accept="image/*" onchange="handleLogoUpload(event)">
+                        <button onclick="exportToCSV()" class="px-6 py-4 bg-green-600 text-white rounded-xl font-black flex items-center gap-3 uppercase text-[10px] tracking-widest">Export CSV</button>
+                        <div class="px-6 py-4 bg-blue-50 text-leclerc-blue rounded-xl font-black flex items-center gap-3"><i data-lucide="users" class="w-5 h-5"></i><span id="participant-count" class="text-3xl font-mono">0</span></div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-3 gap-10">
+                    <div class="space-y-8">
+                        <!-- SOLUTION ANTI-404 -->
+                        <div id="url-status-card" class="bg-red-600 p-8 rounded-3xl text-white shadow-xl">
+                            <h3 class="font-black uppercase text-[10px] tracking-widest mb-4 flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4"></i> Statut du QR Code</h3>
+                            <p id="url-status-text" class="text-xs mb-6 font-bold leading-tight">Attention : Le QR code actuel pointe vers un lien de test temporaire (404 probable).</p>
+                            <button onclick="openPublicWindow()" class="w-full py-4 bg-white text-red-600 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-lg flex items-center justify-center gap-2 mb-4">
+                                1. Générer le lien stable <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </button>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black uppercase tracking-widest opacity-80 italic">2. Collez l'URL de la fenêtre ouverte ici :</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="manual-url-input" class="bg-black/20 p-3 text-[10px] flex-1 rounded-lg border border-white/20 outline-none text-white font-mono" placeholder="https://...">
+                                    <button onclick="savePublicUrl()" class="p-3 bg-white text-red-600 rounded-lg shadow-md"><i data-lucide="save" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QR CODE -->
+                        <div class="bg-white p-10 rounded-3xl border-2 border-slate-100 shadow-2xl flex flex-col items-center">
+                            <div class="bg-white p-4 border-4 border-slate-50 rounded-3xl mb-6"><img id="admin-qr-img" src="" alt="QR Code" class="w-full max-w-[180px]"></div>
+                            <button onclick="downloadQR()" class="w-full flex justify-center items-center gap-3 bg-slate-50 text-leclerc-blue px-6 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-leclerc-blue hover:text-white transition-all"><i data-lucide="download" class="w-4 h-4"></i> Sauvegarder l'image</button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white rounded-3xl border-2 border-slate-100 shadow-2xl overflow-hidden h-fit">
+                        <div class="p-8 bg-slate-50 border-b border-slate-100 flex justify-between items-center"><h3 class="font-black text-leclerc-blue uppercase text-[10px] tracking-[0.2em] italic">Émargements en direct</h3><span class="bg-green-500 w-2.5 h-2.5 rounded-full status-pulse shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span></div>
+                        <div class="overflow-x-auto"><table class="w-full text-left"><tbody id="checkins-list" class="divide-y divide-slate-50"></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db, auth, currentUser, allCheckins = [];
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'intersca-2026-v10';
+        let savedPublicUrl = null;
+
+        window.showView = (viewName) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${viewName}`).classList.add('active');
+            if (viewName === 'admin') updateQRUI();
+            lucide.createIcons();
+            window.scrollTo(0,0);
+        };
+
+        window.validateAdminCode = () => {
+            if (document.getElementById('admin-password').value === "2026") showView('admin');
+            else { const err = document.getElementById('admin-auth-error'); err.style.opacity = '1'; setTimeout(() => err.style.opacity = '0', 2000); }
+        };
+
+        const updateQRUI = () => {
+            const url = savedPublicUrl || window.location.href;
+            const isTestUrl = url.includes('sandbox') || url.includes('artifacts');
+            const card = document.getElementById('url-status-card');
+            const statusText = document.getElementById('url-status-text');
+
+            if (savedPublicUrl) {
+                card.className = "bg-green-600 p-8 rounded-3xl text-white shadow-xl";
+                statusText.innerText = "QR Code stable et actif. Prêt pour l'évènement.";
+            } else {
+                card.className = "bg-red-600 p-8 rounded-3xl text-white shadow-xl";
+                statusText.innerText = "Attention : QR Code temporaire (Erreur 404 probable au scan). Suivez les étapes 1 et 2.";
+            }
+            
+            document.getElementById('admin-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(url.split('?')[0])}`;
+            document.getElementById('manual-url-input').value = url.split('?')[0];
+        };
+        
+        window.openPublicWindow = () => {
+            const current = window.location.href;
+            window.open(current, '_blank');
+        };
+
+        window.savePublicUrl = async () => {
+            const val = document.getElementById('manual-url-input').value;
+            if (val && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'url'), { publicUrl: val });
+                    savedPublicUrl = val;
+                    updateQRUI();
+                    alert("Lien stable enregistré ! Le QR Code ne fera plus d'erreur 404.");
+                } catch (e) { alert("Erreur de sauvegarde."); }
+            }
+        };
+
+        const startApp = async () => {
+            if (typeof __firebase_config === 'undefined') { document.getElementById('loader').style.display = 'none'; document.getElementById('auth-status').innerText = "MODE LOCAL"; return; }
+            try {
+                const app = initializeApp(JSON.parse(__firebase_config));
+                auth = getAuth(app); db = getFirestore(app);
+                onAuthStateChanged(auth, (u) => { currentUser = u; if (u) { document.getElementById('auth-status').innerText = `CONNECTÉ: ${u.uid.substring(0,6)}`; loadData(); } });
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+                else await signInAnonymously(auth);
+                document.getElementById('loader').style.display = 'none';
+            } catch (err) { document.getElementById('auth-status').innerText = "ERREUR RÉSEAU"; document.getElementById('loader').style.display = 'none'; }
+        };
+
+        const loadData = () => {
+            if (!db) return;
+            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'logo'), (s) => { if(s.exists()) applyLogo(s.data().base64); });
+            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'url'), (s) => { if(s.exists() && s.data().publicUrl) { savedPublicUrl = s.data().publicUrl; if (document.getElementById('view-admin').classList.contains('active')) updateQRUI(); } });
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'checkins'), (s) => {
+                allCheckins = s.docs.map(d => ({ ...d.data(), date: d.data().timestamp?.toDate()?.toLocaleTimeString('fr-FR') || '...' }))
+                                   .sort((a,b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                renderTable();
+            });
+        };
+
+        const applyLogo = (b64) => {
+            document.getElementById('main-logo').innerHTML = `<img src="${b64}" class="logo-img mx-auto mb-2">`;
+            document.getElementById('nav-logo').innerHTML = `<img src="${b64}" class="logo-img" style="max-height:25px">`;
+        };
+
+        window.handleLogoUpload = (e) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => { applyLogo(ev.target.result); if(db) setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'logo'), { base64: ev.target.result }); };
+            reader.readAsDataURL(e.target.files[0]);
+        };
+
+        const renderTable = () => {
+            document.getElementById('participant-count').innerText = allCheckins.length;
+            document.getElementById('checkins-list').innerHTML = allCheckins.map(i => `
+                <tr class="hover:bg-blue-50 transition-colors group">
+                    <td class="p-6"><div class="font-black text-leclerc-blue text-sm uppercase">${i.email}</div><div class="text-[9px] font-black uppercase text-slate-400 italic">${i.entite}</div></td>
+                    <td class="p-6"><span class="text-[10px] font-black uppercase text-slate-500">${i.jour}</span></td>
+                    <td class="p-6 text-center">${i.restauLundi ? '<i data-lucide="utensils" class="w-4 h-4 text-leclerc-orange mx-auto"></i>' : '-'}</td>
+                    <td class="p-6 text-right font-mono text-xs font-black text-slate-300 italic">${i.date}</td>
+                </tr>`).join('');
+            lucide.createIcons();
+        };
+
+        document.getElementById('checkin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn'); btn.disabled = true; btn.innerText = "ENVOI...";
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'checkins'), {
+                    email: document.getElementById('email').value, entite: document.getElementById('entite').value,
+                    jour: document.getElementById('jour').value, restauLundi: document.getElementById('restauLundi').checked,
+                    timestamp: serverTimestamp(), userId: currentUser.uid
+                });
+                showView('success'); document.getElementById('checkin-form').reset();
+            } catch (err) { alert("Erreur."); } finally { btn.disabled = false; btn.innerText = "Transmettre"; }
+        });
+
+        window.triggerLogoUpload = () => document.getElementById('logo-input').click();
+        window.exportToCSV = () => {
+            const csv = "\ufeff" + ["Email,Magasin,Session,Restaurant,Heure"].concat(allCheckins.map(i => `${i.email},"${i.entite}",${i.jour},${i.restauLundi},${i.date}`)).join("\n");
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'registre_intersca.csv'; a.click();
+        };
+
+        window.downloadQR = async () => {
+            const url = document.getElementById('admin-qr-img').src;
+            const res = await fetch(url); const blob = await res.blob();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'qrcode_intersca_2026.png'; a.click();
+        };
+
+        startApp();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
